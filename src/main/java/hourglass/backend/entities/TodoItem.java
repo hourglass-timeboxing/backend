@@ -1,7 +1,10 @@
 package hourglass.backend.entities;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
@@ -10,6 +13,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -51,6 +55,9 @@ public final class TodoItem {
     @JoinColumn(name = "user_id", nullable = false)
     @NotNull
     private User user;
+
+    @OneToMany(mappedBy = "todoItem", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    private List<Timebox> timeboxes = new ArrayList<>();
 
     public TodoItem() {
         // Default constructor for JPA
@@ -109,6 +116,10 @@ public final class TodoItem {
         return user;
     }
 
+    public List<Timebox> getTimeboxes() {
+        return timeboxes;
+    }
+
     // Setters
     public void setId(Long id) {
         this.id = id;
@@ -148,5 +159,9 @@ public final class TodoItem {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public void setTimeboxes(List<Timebox> timeboxes) {
+        this.timeboxes = timeboxes;
     }
 }
