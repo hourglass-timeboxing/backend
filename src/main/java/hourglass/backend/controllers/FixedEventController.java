@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import hourglass.backend.dtos.FixedEventDTO;
 import hourglass.backend.entities.FixedEvent;
 import hourglass.backend.services.FixedEventService;
+import hourglass.backend.utils.Mapper;
 import jakarta.validation.Valid;
 
 @RestController
@@ -27,48 +29,30 @@ public class FixedEventController {
     private FixedEventService fixedEventService;
 
     @PostMapping
-    public ResponseEntity<FixedEvent> createFixedEvent(@Valid @RequestBody FixedEvent fixedEvent) {
+    public ResponseEntity<FixedEventDTO> createFixedEvent(@Valid @RequestBody FixedEventDTO fixedEventDTO) {
         log.info("POST /api/fixed-events - Create new FixedEvent");
-        try {
-            FixedEvent createdEvent = fixedEventService.createFixedEvent(fixedEvent);
-            return new ResponseEntity<>(createdEvent, HttpStatus.CREATED);
-        } catch (Exception e) {
-            log.error("Error creating FixedEvent: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        FixedEvent fixedEvent = Mapper.toEntity(fixedEventDTO);
+        FixedEvent createdEvent = fixedEventService.createFixedEvent(fixedEvent);
+        FixedEventDTO responseDTO = Mapper.toDTO(createdEvent);
+        return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<FixedEvent> updateFixedEvent(
+    public ResponseEntity<FixedEventDTO> updateFixedEvent(
             @PathVariable Long id,
-            @Valid @RequestBody FixedEvent fixedEvent) {
+            @Valid @RequestBody FixedEventDTO fixedEventDTO) {
         log.info("PUT /api/fixed-events/{} - Update FixedEvent", id);
-        try {
-            // Set the ID from the path variable to ensure we're updating the correct event
-            fixedEvent.setId(id);
-            FixedEvent updatedEvent = fixedEventService.updateFixedEvent(fixedEvent);
-            return new ResponseEntity<>(updatedEvent, HttpStatus.OK);
-        } catch (RuntimeException e) {
-            log.error("Error updating FixedEvent: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            log.error("Error updating FixedEvent: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        FixedEvent fixedEvent = Mapper.toEntity(fixedEventDTO);
+        fixedEvent.setId(id);
+        FixedEvent updatedEvent = fixedEventService.updateFixedEvent(fixedEvent);
+        FixedEventDTO responseDTO = Mapper.toDTO(updatedEvent);
+        return ResponseEntity.ok(responseDTO);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteFixedEvent(@PathVariable Long id) {
         log.info("DELETE /api/fixed-events/{} - Delete FixedEvent", id);
-        try {
-            fixedEventService.deleteFixedEvent(id);
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        } catch (RuntimeException e) {
-            log.error("Error deleting FixedEvent: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            log.error("Error deleting FixedEvent: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        fixedEventService.deleteFixedEvent(id);
+        return ResponseEntity.noContent().build();
     }
 }

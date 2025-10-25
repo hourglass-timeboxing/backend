@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import hourglass.backend.dtos.TimeboxDTO;
 import hourglass.backend.entities.Timebox;
 import hourglass.backend.services.TimeboxService;
+import hourglass.backend.utils.Mapper;
 import jakarta.validation.Valid;
 
 @RestController
@@ -27,48 +29,30 @@ public class TimeboxController {
     private TimeboxService timeboxService;
 
     @PostMapping
-    public ResponseEntity<Timebox> createTimebox(@Valid @RequestBody Timebox timebox) {
+    public ResponseEntity<TimeboxDTO> createTimebox(@Valid @RequestBody TimeboxDTO timeboxDTO) {
         log.info("POST /api/timeboxes - Create new Timebox");
-        try {
-            Timebox createdTimebox = timeboxService.createTimebox(timebox);
-            return new ResponseEntity<>(createdTimebox, HttpStatus.CREATED);
-        } catch (Exception e) {
-            log.error("Error creating Timebox: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        Timebox timebox = Mapper.toEntity(timeboxDTO);
+        Timebox createdTimebox = timeboxService.createTimebox(timebox);
+        TimeboxDTO responseDTO = Mapper.toDTO(createdTimebox);
+        return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Timebox> updateTimebox(
+    public ResponseEntity<TimeboxDTO> updateTimebox(
             @PathVariable Long id,
-            @Valid @RequestBody Timebox timebox) {
+            @Valid @RequestBody TimeboxDTO timeboxDTO) {
         log.info("PUT /api/timeboxes/{} - Update Timebox", id);
-        try {
-            // Set the ID from the path variable to ensure we're updating the correct timebox
-            timebox.setId(id);
-            Timebox updatedTimebox = timeboxService.updateTimebox(timebox);
-            return new ResponseEntity<>(updatedTimebox, HttpStatus.OK);
-        } catch (RuntimeException e) {
-            log.error("Error updating Timebox: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            log.error("Error updating Timebox: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        Timebox timebox = Mapper.toEntity(timeboxDTO);
+        timebox.setId(id);
+        Timebox updatedTimebox = timeboxService.updateTimebox(timebox);
+        TimeboxDTO responseDTO = Mapper.toDTO(updatedTimebox);
+        return ResponseEntity.ok(responseDTO);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTimebox(@PathVariable Long id) {
         log.info("DELETE /api/timeboxes/{} - Delete Timebox", id);
-        try {
-            timeboxService.deleteTimebox(id);
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        } catch (RuntimeException e) {
-            log.error("Error deleting Timebox: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            log.error("Error deleting Timebox: {}", e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        timeboxService.deleteTimebox(id);
+        return ResponseEntity.noContent().build();
     }
 }
