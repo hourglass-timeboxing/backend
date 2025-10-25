@@ -10,13 +10,17 @@ services:
       # Exponiert den Standard-PostgreSQL-Port auf dem Host
       - "5432:5432"
     volumes:
-      # Erstellt ein persistentes Volume, um die Daten zu speichern
+      # Persistent volume to store data
       - postgres_data:/var/lib/postgresql/data
+
 volumes:
-  # Definiert das Volume, das von der Datenbank verwendet wird
+  # Volume für persistente Datenspeicherung
   postgres_data:
     driver: local
 
-# --- IGNORE ---
-# entering the container via terminal:
+# --- USAGE ---
+# Test data is initialized by Spring Boot (src/main/resources/data.sql)
+# Database is recreated on each app restart (ddl-auto=create-drop)
+#
+# Entering the container via terminal:
 # docker exec -it postgres-db psql -U postgres -d timebox_db
