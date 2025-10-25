@@ -19,6 +19,11 @@ public class TimeboxService {
     @Autowired
     private EventService eventService;
 
+    public Timebox getById(Long id) {
+        return timeboxRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Timebox not found with id: " + id));
+    }
+
     public Timebox createTimebox(Timebox timebox) {
         log.info("Create Timebox {}", timebox);
 

@@ -18,6 +18,11 @@ public class TodoItemService {
     @Autowired
     private TimeboxRepository timeboxRepository;
 
+    public TodoItem getById(Long id) {
+        return todoItemRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("TodoItem not found with id: " + id));
+    }
+
     public TodoItem create(TodoItem todoItem) {
         return todoItemRepository.save(todoItem);
     }

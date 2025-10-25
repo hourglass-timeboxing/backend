@@ -3,6 +3,8 @@ package hourglass.backend.entities;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -37,9 +39,10 @@ public class Event {
     private String location;
 
     @NotNull
-    private int color;
+    private Long color;
 
     @NotNull
+    @Enumerated(EnumType.STRING)
     private Category category;
 
     @ManyToOne
@@ -51,7 +54,7 @@ public class Event {
     }
 
     public Event(String name, String description, LocalDateTime startDateTime,
-                 LocalDateTime endDateTime, String location, int color,
+                 LocalDateTime endDateTime, String location, Long color,
                  Category category, User user) {
         this.name = name;
         this.description = description;
@@ -88,7 +91,7 @@ public class Event {
         return location;
     }
 
-    public int getColor() {
+    public Long getColor() {
         return color;
     }
 
@@ -125,7 +128,7 @@ public class Event {
         this.location = location;
     }
 
-    public void setColor(int color) {
+    public void setColor(Long color) {
         this.color = color;
     }
 
