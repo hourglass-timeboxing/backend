@@ -20,7 +20,7 @@ public class FixedEvent extends Event {
     }
 
     public FixedEvent(String name, String description, LocalDateTime startDateTime,
-                      LocalDateTime endDateTime, String location, long color,
+                      LocalDateTime endDateTime, String location, Long color,
                       Category category, User user, RepeatSchedule repeatSchedule) {
         super(name, description, startDateTime, endDateTime, location, color, category, user);
         this.repeatSchedule = repeatSchedule;

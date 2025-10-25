@@ -39,7 +39,7 @@ public class Event {
     private String location;
 
     @NotNull
-    private long color;
+    private Long color;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -54,7 +54,7 @@ public class Event {
     }
 
     public Event(String name, String description, LocalDateTime startDateTime,
-                 LocalDateTime endDateTime, String location, long color,
+                 LocalDateTime endDateTime, String location, Long color,
                  Category category, User user) {
         this.name = name;
         this.description = description;
@@ -91,7 +91,7 @@ public class Event {
         return location;
     }
 
-    public long getColor() {
+    public Long getColor() {
         return color;
     }
 
@@ -128,7 +128,7 @@ public class Event {
         this.location = location;
     }
 
-    public void setColor(long color) {
+    public void setColor(Long color) {
         this.color = color;
     }
 

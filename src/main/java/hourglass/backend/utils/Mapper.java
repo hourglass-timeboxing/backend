@@ -36,7 +36,7 @@ public class Mapper {
     private void setEventFields(Event event, String name, String description,
                                        java.time.LocalDateTime startDateTime,
                                        java.time.LocalDateTime endDateTime,
-                                       String location, long color,
+                                       String location, Long color,
                                        hourglass.backend.entities.Category category,
                                        Long userId) {
         event.setName(name);
