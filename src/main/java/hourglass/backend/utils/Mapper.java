@@ -23,24 +23,20 @@ import hourglass.backend.repositories.UserRepository;
 public class Mapper {
 
     @Autowired
-    private static UserRepository userRepository;
+    private UserRepository userRepository;
 
     @Autowired
-    private static TodoItemRepository todoItemRepository;
-
-    // Private constructor to prevent instantiation
-    private Mapper() {
-    }
+    private TodoItemRepository todoItemRepository;
 
     // ========== Helper Methods for Event ==========
 
     /**
      * Sets common Event fields from DTO values to entity
      */
-    private static void setEventFields(Event event, String name, String description,
+    private void setEventFields(Event event, String name, String description,
                                        java.time.LocalDateTime startDateTime,
                                        java.time.LocalDateTime endDateTime,
-                                       String location, int color,
+                                       String location, long color,
                                        hourglass.backend.entities.Category category,
                                        Long userId) {
         event.setName(name);
@@ -65,7 +61,7 @@ public class Mapper {
      * Converts FixedEventDTO to FixedEvent entity
      * Fetches User from database using userId
      */
-    public static FixedEvent toEntity(FixedEventDTO dto) {
+    public FixedEvent toEntity(FixedEventDTO dto) {
         if (dto == null) {
             return null;
         }
@@ -86,7 +82,7 @@ public class Mapper {
     /**
      * Converts FixedEvent entity to FixedEventDTO
      */
-    public static FixedEventDTO toDTO(FixedEvent entity) {
+    public FixedEventDTO toDTO(FixedEvent entity) {
         if (entity == null) {
             return null;
         }
@@ -111,7 +107,7 @@ public class Mapper {
      * Converts TimeboxDTO to Timebox entity
      * Fetches User and TodoItem from database using their IDs
      */
-    public static Timebox toEntity(TimeboxDTO dto) {
+    public Timebox toEntity(TimeboxDTO dto) {
         if (dto == null) {
             return null;
         }
@@ -136,7 +132,7 @@ public class Mapper {
     /**
      * Converts Timebox entity to TimeboxDTO
      */
-    public static TimeboxDTO toDTO(Timebox entity) {
+    public TimeboxDTO toDTO(Timebox entity) {
         if (entity == null) {
             return null;
         }
@@ -161,7 +157,7 @@ public class Mapper {
      * Converts TodoItemDTO to TodoItem entity
      * Fetches User from database using userId
      */
-    public static TodoItem toEntity(TodoItemDTO dto) {
+    public TodoItem toEntity(TodoItemDTO dto) {
         if (dto == null) {
             return null;
         }
@@ -192,7 +188,7 @@ public class Mapper {
     /**
      * Converts TodoItem entity to TodoItemDTO
      */
-    public static TodoItemDTO toDTO(TodoItem entity) {
+    public TodoItemDTO toDTO(TodoItem entity) {
         if (entity == null) {
             return null;
         }
@@ -216,7 +212,7 @@ public class Mapper {
     /**
      * Converts UserDTO to User entity
      */
-    public static User toEntity(UserDTO dto) {
+    public User toEntity(UserDTO dto) {
         if (dto == null) {
             return null;
         }
@@ -231,7 +227,7 @@ public class Mapper {
     /**
      * Converts User entity to UserDTO
      */
-    public static UserDTO toDTO(User entity) {
+    public UserDTO toDTO(User entity) {
         if (entity == null) {
             return null;
         }

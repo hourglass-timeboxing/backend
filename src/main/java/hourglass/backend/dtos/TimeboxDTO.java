@@ -11,7 +11,7 @@ public record TimeboxDTO(
     LocalDateTime startDateTime,
     LocalDateTime endDateTime,
     String location,
-    int color,
+    Long color,
     Category category,
     Long todoItemId,
     Long userId

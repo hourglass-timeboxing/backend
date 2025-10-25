@@ -19,6 +19,11 @@ public class FixedEventService {
     @Autowired
     private EventService eventService;
 
+    public FixedEvent getById(Long id) {
+        return fixedEventRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("FixedEvent not found with id: " + id));
+    }
+
     public FixedEvent createFixedEvent(FixedEvent fixedEvent) {
         log.info("Create FixedEvent {}", fixedEvent);
 

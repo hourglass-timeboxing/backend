@@ -21,7 +21,7 @@ public class Timebox extends Event {
     }
 
     public Timebox(String name, String description, LocalDateTime startDateTime,
-                   LocalDateTime endDateTime, String location, int color,
+                   LocalDateTime endDateTime, String location, Long color,
                    Category category, User user, TodoItem todoItem) {
         super(name, description, startDateTime, endDateTime, location, color, category, user);
         this.todoItem = todoItem;

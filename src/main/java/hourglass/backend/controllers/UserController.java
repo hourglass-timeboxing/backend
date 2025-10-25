@@ -29,21 +29,32 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private Mapper mapper;
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UserDTO> getById(@PathVariable Long id) {
+        log.info("GET /api/users/{} - Get User by ID", id);
+        User user = userService.getById(id);
+        UserDTO responseDTO = mapper.toDTO(user);
+        return ResponseEntity.ok(responseDTO);
+    }
+
     @PostMapping
     public ResponseEntity<UserDTO> create(@RequestBody UserDTO userDTO) {
         log.info("POST /api/users - Create new User");
-        User user = Mapper.toEntity(userDTO);
+        User user = mapper.toEntity(userDTO);
         User createdUser = userService.create(user);
-        UserDTO responseDTO = Mapper.toDTO(createdUser);
+        UserDTO responseDTO = mapper.toDTO(createdUser);
         return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<UserDTO> update(@PathVariable Long id, @RequestBody UserDTO userDTO) {
         log.info("PUT /api/users/{} - Update User", id);
-        User user = Mapper.toEntity(userDTO);
+        User user = mapper.toEntity(userDTO);
         User updatedUser = userService.update(id, user);
-        UserDTO responseDTO = Mapper.toDTO(updatedUser);
+        UserDTO responseDTO = mapper.toDTO(updatedUser);
         return ResponseEntity.ok(responseDTO);
     }
 
@@ -59,7 +70,7 @@ public class UserController {
         log.info("GET /api/users/{}/todoitems - Get TodoItems for User", id);
         List<TodoItem> todoItems = userService.getTodoItemsByUserId(id);
         List<TodoItemDTO> todoItemDTOs = todoItems.stream()
-                .map(Mapper::toDTO)
+                .map(mapper::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(todoItemDTOs);
     }
@@ -69,7 +80,7 @@ public class UserController {
         log.info("GET /api/users/{}/fixedevents - Get FixedEvents for User", id);
         List<FixedEvent> fixedEvents = userService.getFixedEventsByUserId(id);
         List<FixedEventDTO> fixedEventDTOs = fixedEvents.stream()
-                .map(Mapper::toDTO)
+                .map(mapper::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(fixedEventDTOs);
     }
@@ -79,7 +90,7 @@ public class UserController {
         log.info("GET /api/users/{}/timeboxes - Get Timeboxes for User", id);
         List<Timebox> timeboxes = userService.getTimeboxesByUserId(id);
         List<TimeboxDTO> timeboxDTOs = timeboxes.stream()
-                .map(Mapper::toDTO)
+                .map(mapper::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(timeboxDTOs);
     }

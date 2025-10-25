@@ -12,7 +12,7 @@ public record FixedEventDTO(
     LocalDateTime startDateTime,
     LocalDateTime endDateTime,
     String location,
-    int color,
+    Long color,
     Category category,
     RepeatSchedule repeatSchedule,
     Long userId
