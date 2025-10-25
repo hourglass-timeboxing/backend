@@ -16,3 +16,7 @@ volumes:
   # Definiert das Volume, das von der Datenbank verwendet wird
   postgres_data:
     driver: local
+
+# --- IGNORE ---
+# entering the container via terminal:
+# docker exec -it postgres-db psql -U postgres -d timebox_db
