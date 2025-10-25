@@ -55,6 +55,19 @@ public class UserController {
         return ResponseEntity.ok(responseDTO);
     }
 
+    @Operation(summary = "Get User by Username", description = "Retrieves a specific user by their username")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User found", content = @Content(schema = @Schema(implementation = UserDTO.class), examples = @ExampleObject(value = "{\"id\":1,\"username\":\"Alice Johnson\"}"))),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
+    @GetMapping("/username/{username}")
+    public ResponseEntity<UserDTO> getByUsername(@Parameter(description = "Username", example = "Alice Johnson") @PathVariable String username) {
+        log.info("GET /api/users/username/{} - Get User by Username", username);
+        User user = userService.getByUsername(username);
+        UserDTO responseDTO = mapper.toDTO(user);
+        return ResponseEntity.ok(responseDTO);
+    }
+
     @Operation(summary = "Create User", description = "Creates a new user")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "User created", content = @Content(schema = @Schema(implementation = UserDTO.class))),

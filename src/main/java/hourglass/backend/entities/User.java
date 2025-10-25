@@ -25,8 +25,6 @@ public class User {
     @Column(unique = true, nullable = false)
     private String username;
 
-    private String constraints;
-
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TodoItem> todoItems = new ArrayList<>();
 
