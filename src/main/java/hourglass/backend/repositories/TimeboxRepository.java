@@ -9,4 +9,5 @@ import java.util.List;
 
 public interface TimeboxRepository extends JpaRepository<Timebox, Long>, JpaSpecificationExecutor<Timebox> {
     List<Timebox> findByUserId(Long userId);
+    List<Timebox> findByTodoItemId(Long todoItemId);
 }

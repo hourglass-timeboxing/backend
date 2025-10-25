@@ -1,6 +1,8 @@
 package hourglass.backend.controllers;
 
+import hourglass.backend.dtos.TimeboxDTO;
 import hourglass.backend.dtos.TodoItemDTO;
+import hourglass.backend.entities.Timebox;
 import hourglass.backend.entities.TodoItem;
 import hourglass.backend.services.TodoItemService;
 import hourglass.backend.utils.Mapper;
@@ -10,6 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/todoitems")
@@ -43,5 +48,15 @@ public class TodoItemController {
         log.info("DELETE /api/todoitems/{} - Delete TodoItem", id);
         todoItemService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/timeboxes")
+    public ResponseEntity<List<TimeboxDTO>> getTimeboxes(@PathVariable Long id) {
+        log.info("GET /api/todoitems/{}/timeboxes - Get Timeboxes for TodoItem", id);
+        List<Timebox> timeboxes = todoItemService.getTimeboxesByTodoItemId(id);
+        List<TimeboxDTO> timeboxDTOs = timeboxes.stream()
+                .map(Mapper::toDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(timeboxDTOs);
     }
 }
