@@ -1,15 +1,22 @@
 package hourglass.backend.services;
 
+import hourglass.backend.entities.Timebox;
 import hourglass.backend.entities.TodoItem;
+import hourglass.backend.repositories.TimeboxRepository;
 import hourglass.backend.repositories.TodoItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class TodoItemService {
 
     @Autowired
     private TodoItemRepository todoItemRepository;
+
+    @Autowired
+    private TimeboxRepository timeboxRepository;
 
     public TodoItem create(TodoItem todoItem) {
         return todoItemRepository.save(todoItem);
@@ -37,5 +44,9 @@ public class TodoItemService {
             throw new RuntimeException("TodoItem not found with id: " + id);
         }
         todoItemRepository.deleteById(id);
+    }
+
+    public List<Timebox> getTimeboxesByTodoItemId(Long todoItemId) {
+        return timeboxRepository.findByTodoItemId(todoItemId);
     }
 }

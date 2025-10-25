@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import hourglass.backend.dtos.FixedEventDTO;
 import hourglass.backend.dtos.TimeboxDTO;
 import hourglass.backend.dtos.TodoItemDTO;
+import hourglass.backend.dtos.UserDTO;
 import hourglass.backend.entities.Event;
 import hourglass.backend.entities.FixedEvent;
 import hourglass.backend.entities.Timebox;
@@ -207,6 +208,37 @@ public class Mapper {
             entity.getProgress(),
             entity.getRequiredTime(),
             entity.getUser() != null ? entity.getUser().getId() : null
+        );
+    }
+
+    // ========== User Mappings ==========
+
+    /**
+     * Converts UserDTO to User entity
+     */
+    public static User toEntity(UserDTO dto) {
+        if (dto == null) {
+            return null;
+        }
+
+        User user = new User();
+        user.setId(dto.id());
+        user.setUsername(dto.username());
+
+        return user;
+    }
+
+    /**
+     * Converts User entity to UserDTO
+     */
+    public static UserDTO toDTO(User entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        return new UserDTO(
+            entity.getId(),
+            entity.getUsername()
         );
     }
 }
