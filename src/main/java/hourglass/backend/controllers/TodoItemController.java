@@ -1,5 +1,6 @@
 package hourglass.backend.controllers;
 
+import hourglass.backend.dtos.AiRescheduleResponseDTO;
 import hourglass.backend.dtos.TimeboxDTO;
 import hourglass.backend.dtos.TodoItemDTO;
 import hourglass.backend.entities.Timebox;
@@ -186,5 +187,56 @@ public class TodoItemController {
                 .map(mapper::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(timeboxDTOs);
+    }
+
+    @Operation(
+        summary = "Update TodoItem with AI Reschedule",
+        description = "Updates an existing todo item and triggers AI rescheduling"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "TodoItem updated and AI reschedule triggered",
+            content = @Content(schema = @Schema(implementation = AiRescheduleResponseDTO.class))
+        ),
+        @ApiResponse(responseCode = "404", description = "TodoItem not found")
+    })
+    @PutMapping("/{id}/ai-reschedule")
+    public ResponseEntity<AiRescheduleResponseDTO> updateTodoItemAiReschedule(
+        @Parameter(description = "ID of the TodoItem to update", required = true, example = "1")
+        @PathVariable Long id,
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Updated TodoItem data",
+            required = true,
+            content = @Content(schema = @Schema(implementation = TodoItemDTO.class))
+        )
+        @RequestBody TodoItemDTO todoItemDTO
+    ) {
+        log.info("PUT /api/todoitems/{}/ai-reschedule - Update TodoItem with AI Reschedule", id);
+        TodoItem todoItem = mapper.toEntity(todoItemDTO);
+        AiRescheduleResponseDTO response = todoItemService.updateTodoItemAiReschedule(id, todoItem);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+        summary = "Delete TodoItem with AI Reschedule",
+        description = "Deletes a todo item and triggers AI rescheduling"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "TodoItem deleted and AI reschedule triggered",
+            content = @Content(schema = @Schema(implementation = AiRescheduleResponseDTO.class))
+        ),
+        @ApiResponse(responseCode = "404", description = "TodoItem not found")
+    })
+    @DeleteMapping("/{id}/ai-reschedule")
+    public ResponseEntity<AiRescheduleResponseDTO> deleteTodoItemAiReschedule(
+        @Parameter(description = "ID of the TodoItem to delete", required = true, example = "1")
+        @PathVariable Long id
+    ) {
+        log.info("DELETE /api/todoitems/{}/ai-reschedule - Delete TodoItem with AI Reschedule", id);
+        AiRescheduleResponseDTO response = todoItemService.deleteTodoItemAiReschedule(id);
+        return ResponseEntity.ok(response);
     }
 }

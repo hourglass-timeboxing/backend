@@ -1,5 +1,7 @@
 package hourglass.backend.services;
 
+import hourglass.backend.aienv.PromptGenerator;
+import hourglass.backend.dtos.AiRescheduleResponseDTO;
 import hourglass.backend.entities.Timebox;
 import hourglass.backend.entities.TodoItem;
 import hourglass.backend.repositories.TimeboxRepository;
@@ -17,6 +19,12 @@ public class TodoItemService {
 
     @Autowired
     private TimeboxRepository timeboxRepository;
+
+    @Autowired
+    private ClaudeApiService claudeApiService;
+
+    @Autowired
+    private PromptGenerator promptGenerator;
 
     public TodoItem getById(Long id) {
         return todoItemRepository.findById(id)
@@ -53,5 +61,45 @@ public class TodoItemService {
 
     public List<Timebox> getTimeboxesByTodoItemId(Long todoItemId) {
         return timeboxRepository.findByTodoItemId(todoItemId);
+    }
+
+    public AiRescheduleResponseDTO updateTodoItemAiReschedule(Long id, TodoItem todoItem) {
+        // Call existing update method
+        TodoItem updatedTodoItem = update(id, todoItem);
+
+        // Generate prompt for AI rescheduling
+        Long userId = updatedTodoItem.getUser().getId();
+        String eventPrompt = String.format("TodoItem '%s' has been updated - priority: %s, status: %s, deadline: %s, required time: %d minutes",
+                updatedTodoItem.getName(),
+                updatedTodoItem.getPriority(),
+                updatedTodoItem.getStatus(),
+                updatedTodoItem.getDeadline(),
+                updatedTodoItem.getRequiredTime());
+
+        String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
+
+        // Send prompt to AI service and return the response
+        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+    }
+
+    public AiRescheduleResponseDTO deleteTodoItemAiReschedule(Long id) {
+        // Get the todo item before deletion for generating the prompt
+        TodoItem existingTodoItem = getById(id);
+
+        // Generate prompt for AI rescheduling before deletion
+        Long userId = existingTodoItem.getUser().getId();
+        String eventPrompt = String.format("TodoItem '%s' (priority: %s, status: %s, deadline: %s) has been deleted",
+                existingTodoItem.getName(),
+                existingTodoItem.getPriority(),
+                existingTodoItem.getStatus(),
+                existingTodoItem.getDeadline());
+
+        String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
+
+        // Call existing delete method
+        delete(id);
+
+        // Send prompt to AI service and return the response
+        return claudeApiService.rescheduleWithClaude(prompt, 4096);
     }
 }
