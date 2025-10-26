@@ -55,7 +55,7 @@ public class PromptGenerator {
     }
 
     private void addIntroTextForPrompt(Long userId, StringBuilder prompt) {
-        prompt.append("The given data is the input for an AI scheduling application. The goal is to output an SQL output (without comments in the file itself) to consider all the constraints while finding the best optimal solution for the user with id ")
+        prompt.append("The given data is the input for an AI scheduling application. The goal is to output an SQL output (without comments in the file itself) to consider all the constraints while finding the best optimal solution whiling keeping it simple, stupid. Schedule for the user with id ")
         .append(userId)
         .append(". To be more precise:");
     }
@@ -63,25 +63,29 @@ public class PromptGenerator {
     private static final String tasksPrompt = """
             Create EXACTLY one SQL file in Postgres-SQL that solves the following tasks:
             1. Schedule the fixed_events for the next 14 days of the user. The repeatSchedule enum indicates at which rate the fixed_event should be scheduled, the start and end_date_time determines on which day and time the fixed_event needs to be placed
-            2. Create new timeboxes for the user's todo_Items from the backlog for all todo_Items with a deadline.
-            3. Update the user's existing timeboxes if the new scheduling requires it.
+            2. check if an existing timeboxing and fixed_event are violating any constraints (e.g. overlapping or no break in between), if so reschedule the timebox.
+            3. Create new timeboxes for the user's todo_Items from the backlog for all todo_Items with a deadline.
+            4. Update the user's existing timeboxes if the new scheduling requires it.
+            5. reschedule if there is a conflict between an fixed_event and a new scheduled timebox.
             """;
 
     private static final String schemePrompt = """
-            SQL-Output:
-            ·      New timeboxes: INSERT in timebox and event, referenced to todo_item.id.
-            ·      Updated timeboxes: UPDATE in timebox and event with new start and end times, if new scheduling requires it.
-            ·      The statements for the table event must be executed before the statements for the tables fixed_event & timebox!
-            ·      Update the attributes start_date_time and end_date_time in the event for an existing timebox, that has been rescheduled .
-            ·      No inserts necessary for the week itself; the start and end times are stored as TIMESTAMP in Postgres.
-
+            Example SQL statements you have to adhere:
+            BEGIN;
+            — Update existing time boxes
+            UPDATE event SET start_date_time = '2025-10-27 08:00:00', end_date_time = '2025-10-27 10:00:00' WHERE id = 26;
+            — create new time boxes
+            INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id)
+            VALUES ('Timebox: Projektdokumentation schreiben', 'Scheduled time for Projektdokumentation schreiben', '2025-10-27 11:15:00', '2025-10-27 14:00:00', 'Office', 4285990132, 'WORK', 1);
+            INSERT INTO timebox (id, todo_id) VALUES (currval(pg_get_serial_sequence('event', 'id')), 1);
+            COMMIT;
             Im folgenden ist unsere datenbankstruktur im csv style (mit Ausnahme der enums) die du verwenden musst:
 
             ENUM TYPES
             ·      Category AS ENUM ('WORK', 'PERSONAL', 'UNIVERISTY', 'SPORTS', 'ORGANIZATION', 'FREETIME', 'OTHER');
             ·      TodoPriority AS ENUM ('LOW', 'MEDIUM', 'HIGH');
             ·      TodoStatus AS ENUM ('BACKLOG', 'TIMEBOXED', 'DONE');
-            ·      RepeatSchedule AS ENUM ('DAY', 'WEEK', 'MONTH', 'YEAR');
+            ·      RepeatSchedule AS ENUM ('ONCE', 'DAY', 'WEEK', 'MONTH', 'YEAR');
 
             Table: user
             Column,Type,Collation,Nullable,Default
@@ -239,15 +243,7 @@ public class PromptGenerator {
     }
 
     private static final String inheritanceExplanationPrompt = """
-            From the following data use the columns: name, notes, category, priority, status, deadline, required_time:
-            Table structure:
-            •    todo_item: contains the to-do items.
-            •    timebox: each timebox object references todo_item.id.
-            •    event: each event references timebox.id.
-            •    A todo_item can have multiple timeboxes.
-            ·      IDs for new timeboxes must ALWAYS match the corresponding event.id (Foreign Key constraint). 
-            ·      The timebox.id must be explicitly set to the same value as the event.id that was just created. 
-            ·      Use currval(pg_get_serial_sequence('event', 'id')) to retrieve the last inserted event.id.
+            fixed_event and timebox are subclasses of event, meaning they inherit all attributes from event. The fixed_event.id = event.id and timebox.id = event.id.
             """;
 
     private static final String constraintsPrompt = """
@@ -260,6 +256,7 @@ public class PromptGenerator {
             Schedule between 8:00 AM and 8:00 PM, but can be extended for high-priority tasks with heavy workload)
             Consider the timeboxes in 15 minute intervals
             Schedule Work and University todos earlier in the day, other categories later a day.
+            Only start with an event at the following minutes of an hour: 00,15,30,45
             5. Task filtering: Only schedule tasks where: 
             status != 'Done' 
             progress < 1.0 
@@ -271,7 +268,7 @@ public class PromptGenerator {
             Schedule urgent tasks before less urgent tasks or less prioritized tasks (with respect to the time on each day)
 
             Binary Constraints (Between Tasks) 
-            1. No overlapping: timeboxes must NEVER overlap time-wise, neither with another timebox nor with an fixed_event 
+            1. Very Important: No overlapping: timeboxes must NEVER overlap time-wise, neither with another timebox nor with an fixed_event 
             2. Break time: for two tasks directly one after another timewise if they are of equal category leave a break of 10 minutes, if not of same category leave 15 minutes
             Global Constraints 
             1. Schedule scope: Consider only the next 14 days including today

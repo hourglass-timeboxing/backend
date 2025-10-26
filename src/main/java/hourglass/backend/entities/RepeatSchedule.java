@@ -4,5 +4,6 @@ public enum RepeatSchedule {
     DAY,
     WEEK,
     MONTH,
-    YEAR
+    YEAR,
+    ONCE
 }

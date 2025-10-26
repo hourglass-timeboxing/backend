@@ -48,21 +48,31 @@ INSERT INTO todo_item (name, notes, category, priority, status, deadline, progre
 ('Renovierung Bad', 'Handwerker koordinieren', 'PERSONAL', 'HIGH', 'TIMEBOXED', NOW() + INTERVAL '10 days', 0.6, 240, 5),
 ('Quartalsmeeting moderieren', 'Q4 Review präsentieren', 'WORK', 'MEDIUM', 'DONE', NOW() - INTERVAL '4 days', 1.0, 120, 5);
 
--- Insert test data for events and fixed_events (5 for each user = 25 total)
+-- Insert test data for events and fixed_events (20% of daily time: 8am-10pm for user 1)
 -- User 1: max.mustermann
 INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id) VALUES
 ('Team Meeting', 'Wöchentliches Standup-Meeting mit dem Entwicklerteam', NOW() + INTERVAL '1 day 10 hours', NOW() + INTERVAL '1 day 11 hours', 'Konferenzraum A', 4285990132, 'WORK', 1),
-('Fitnessstudio', 'Krafttraining und Cardio', NOW() + INTERVAL '2 days 18 hours', NOW() + INTERVAL '2 days 19 hours 30 minutes', 'FitX Studio', 4289801013, 'SPORTS', 1),
+('Fitnessstudio', 'Krafttraining und Cardio', NOW() + INTERVAL '2 days 16 hours', NOW() + INTERVAL '2 days 18 hours 30 minutes', 'FitX Studio', 4289801013, 'SPORTS', 1),
 ('Zahnarzttermin', 'Routine-Untersuchung', NOW() + INTERVAL '5 days 14 hours 30 minutes', NOW() + INTERVAL '5 days 15 hours 30 minutes', 'Dr. Müller, Hauptstraße 42', 4283782227, 'PERSONAL', 1),
 ('Projektpräsentation', 'Quartalsergebnisse vorstellen', NOW() + INTERVAL '8 days 9 hours', NOW() + INTERVAL '8 days 11 hours', 'Hauptbüro', 4294198273, 'WORK', 1),
-('Spieleabend', 'Gesellschaftsspiele mit Freunden', NOW() + INTERVAL '6 days 19 hours', NOW() + INTERVAL '6 days 23 hours', 'Zuhause', 4294934528, 'FREETIME', 1);
+('Spieleabend', 'Gesellschaftsspiele mit Freunden', NOW() + INTERVAL '6 days 19 hours', NOW() + INTERVAL '6 days 23 hours', 'Zuhause', 4294934528, 'FREETIME', 1),
+('Morgen Standup', 'Daily Scrum Meeting', NOW() + INTERVAL '1 day 9 hours', NOW() + INTERVAL '1 day 9 hours 15 minutes', 'Office', 4285990132, 'WORK', 1),
+('Mittagspause', 'Lunch Break', NOW() + INTERVAL '1 day 12 hours', NOW() + INTERVAL '1 day 13 hours', 'Kantine', 4294934528, 'FREETIME', 1),
+('Kaffee mit Kollegen', 'Coffee Break', NOW() + INTERVAL '2 day 15 hours', NOW() + INTERVAL '2 day 15 hours 30 minutes', 'Büroküche', 4294934528, 'FREETIME', 1),
+('Arzttermin', 'Kontrolluntersuchung', NOW() + INTERVAL '3 day 11 hours 30 minutes', NOW() + INTERVAL '3 day 12 hours 30 minutes', 'Dr. Weber, Bahnhofstraße 15', 4283782227, 'PERSONAL', 1),
+('Abendessen Freunde', 'Dinner with friends', NOW() + INTERVAL '3 day 19 hours', NOW() + INTERVAL '3 day 21 hours', 'Restaurant Bella Italia', 4294934528, 'FREETIME', 1);
 
 INSERT INTO fixed_event (id, repeat_schedule) VALUES
-(1, 'WEEK'),
-(2, 'WEEK'),
-(3, 'YEAR'),
-(4, 'MONTH'),
-(5, 'MONTH');
+(1, 'ONCE'),
+(2, 'ONCE'),
+(3, 'ONCE'),
+(4, 'ONCE'),
+(5, 'ONCE'),
+(6, 'ONCE'),
+(7, 'ONCE'),
+(8, 'ONCE'),
+(9, 'ONCE'),
+(10, 'ONCE');
 
 -- User 2: anna.schmidt
 INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id) VALUES
@@ -73,11 +83,11 @@ INSERT INTO event (name, description, start_date_time, end_date_time, location, 
 ('Kinoabend', 'Neuer Marvel Film', NOW() + INTERVAL '4 days 20 hours', NOW() + INTERVAL '4 days 23 hours', 'CineStar', 4289331200, 'FREETIME', 2);
 
 INSERT INTO fixed_event (id, repeat_schedule) VALUES
-(6, 'WEEK'),
-(7, 'YEAR'),
-(8, 'WEEK'),
-(9, 'WEEK'),
-(10, 'MONTH');
+(11, 'WEEK'),
+(12, 'YEAR'),
+(13, 'WEEK'),
+(14, 'WEEK'),
+(15, 'MONTH');
 
 -- User 3: tom.mueller
 INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id) VALUES
@@ -88,11 +98,11 @@ INSERT INTO event (name, description, start_date_time, end_date_time, location, 
 ('Autowerkstatt', 'Inspektion und Ölwechsel', NOW() + INTERVAL '8 days 10 hours', NOW() + INTERVAL '8 days 11 hours', 'Auto Meier', 4283782227, 'PERSONAL', 3);
 
 INSERT INTO fixed_event (id, repeat_schedule) VALUES
-(11, 'DAY'),
-(12, 'WEEK'),
-(13, 'WEEK'),
-(14, 'MONTH'),
-(15, 'YEAR');
+(16, 'DAY'),
+(17, 'WEEK'),
+(18, 'WEEK'),
+(19, 'MONTH'),
+(20, 'YEAR');
 
 -- User 4: lisa.weber
 INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id) VALUES
@@ -103,11 +113,11 @@ INSERT INTO event (name, description, start_date_time, end_date_time, location, 
 ('Buchclub', 'Diskussion über aktuelles Buch', NOW() + INTERVAL '12 days 19 hours', NOW() + INTERVAL '12 days 21 hours', 'Café Literatur', 4294934528, 'FREETIME', 4);
 
 INSERT INTO fixed_event (id, repeat_schedule) VALUES
-(16, 'WEEK'),
-(17, 'WEEK'),
-(18, 'MONTH'),
-(19, 'MONTH'),
-(20, 'MONTH');
+(21, 'WEEK'),
+(22, 'WEEK'),
+(23, 'MONTH'),
+(24, 'MONTH'),
+(25, 'MONTH');
 
 -- User 5: peter.fischer
 INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id) VALUES
@@ -118,23 +128,33 @@ INSERT INTO event (name, description, start_date_time, end_date_time, location, 
 ('Weinprobe', 'Italienischer Rotwein', NOW() + INTERVAL '15 days 18 hours', NOW() + INTERVAL '15 days 21 hours', 'Vinothek', 4294934528, 'FREETIME', 5);
 
 INSERT INTO fixed_event (id, repeat_schedule) VALUES
-(21, 'MONTH'),
-(22, 'WEEK'),
-(23, 'MONTH'),
-(24, 'MONTH'),
-(25, 'MONTH');
+(26, 'MONTH'),
+(27, 'WEEK'),
+(28, 'MONTH'),
+(29, 'MONTH'),
+(30, 'MONTH');
 
 -- Insert test data for timeboxes (Timebox is an Event type that links to TodoItems)
 -- Timebox inherits from Event, so we insert into event table first, then timebox table
 
--- User 1 Timeboxes
+-- User 1 Timeboxes (30% of daily time: 8am-10pm)
 INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id) VALUES
 ('Timebox: ML Vorlesung', 'Scheduled time for ML Vorlesung vorbereiten', NOW() + INTERVAL '1 day 14 hours', NOW() + INTERVAL '1 day 16 hours', 'Home Office', 4278190335, 'UNIVERSITY', 1),
-('Timebox: Lauftraining', 'Scheduled time for Lauftraining', NOW() + INTERVAL '2 days 7 hours', NOW() + INTERVAL '2 days 8 hours', 'Park', 4283782227, 'SPORTS', 1);
+('Timebox: Lauftraining', 'Scheduled time for Lauftraining', NOW() + INTERVAL '1 day 8 hours', NOW() + INTERVAL '1 day 9 hours', 'Park', 4283782227, 'SPORTS', 1),
+('Timebox: Projektdokumentation', 'Scheduled time for Projektdokumentation schreiben', NOW() + INTERVAL '1 day 16 hours 30 minutes', NOW() + INTERVAL '1 day 18 hours', 'Home Office', 4285990132, 'WORK', 1),
+('Timebox: Code Review', 'Scheduled time for Code Review durchführen', NOW() + INTERVAL '2 day 9 hours', NOW() + INTERVAL '2 day 10 hours', 'Office', 4285990132, 'WORK', 1),
+('Timebox: Steuerklärung', 'Scheduled time for Steuerklärung vorbereiten', NOW() + INTERVAL '2 day 19 hours', NOW() + INTERVAL '2 day 20 hours 30 minutes', 'Home', 4283782227, 'PERSONAL', 1),
+('Timebox: ML Vorlesung Teil 2', 'Scheduled time for ML Vorlesung continued', NOW() + INTERVAL '3 day 10 hours', NOW() + INTERVAL '3 day 11 hours 30 minutes', 'Home Office', 4278190335, 'UNIVERSITY', 1),
+('Timebox: Projektdokumentation Teil 2', 'Scheduled time for Projektdokumentation continued', NOW() + INTERVAL '3 day 15 hours', NOW() + INTERVAL '3 day 17 hours', 'Home Office', 4285990132, 'WORK', 1);
 
 INSERT INTO timebox (id, todo_id) VALUES
-(26, 2),  -- ML Vorlesung timebox
-(27, 3);  -- Lauftraining timebox
+(31, 2),  -- ML Vorlesung timebox
+(32, 3),  -- Lauftraining timebox
+(33, 1),  -- Projektdokumentation timebox
+(34, 5),  -- Code Review timebox
+(35, 4),  -- Steuerklärung timebox
+(36, 2),  -- ML Vorlesung Teil 2 timebox
+(37, 1);  -- Projektdokumentation Teil 2 timebox
 
 -- User 2 Timeboxes
 INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id) VALUES
@@ -142,8 +162,8 @@ INSERT INTO event (name, description, start_date_time, end_date_time, location, 
 ('Timebox: Yoga', 'Scheduled time for Yoga-Kurs', NOW() + INTERVAL '1 day 18 hours', NOW() + INTERVAL '1 day 19 hours', 'Yoga Studio', 4283215360, 'SPORTS', 2);
 
 INSERT INTO timebox (id, todo_id) VALUES
-(28, 6),  -- Bachelorarbeit timebox
-(29, 8);  -- Yoga timebox
+(38, 6),  -- Bachelorarbeit timebox
+(39, 8);  -- Yoga timebox
 
 -- User 3 Timeboxes
 INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id) VALUES
@@ -151,5 +171,5 @@ INSERT INTO event (name, description, start_date_time, end_date_time, location, 
 ('Timebox: Krafttraining', 'Scheduled time for Krafttraining', NOW() + INTERVAL '2 days 17 hours', NOW() + INTERVAL '2 days 18 hours 30 minutes', 'Gym', 4283782227, 'SPORTS', 3);
 
 INSERT INTO timebox (id, todo_id) VALUES
-(30, 11), -- Bug Fix timebox
-(31, 13); -- Krafttraining timebox
+(40, 11), -- Bug Fix timebox
+(41, 13); -- Krafttraining timebox
