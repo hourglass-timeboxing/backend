@@ -96,12 +96,48 @@ public class ClaudeApiService {
         return response != null ? response.getTextContent() : "";
     }
 
+    /**
+     * Clean SQL response by removing markdown code fences and extra whitespace
+     *
+     * @param sqlResponse The raw SQL response from Claude
+     * @return Cleaned SQL string ready for execution
+     */
+    private String cleanSqlResponse(String sqlResponse) {
+        if (sqlResponse == null || sqlResponse.trim().isEmpty()) {
+            return sqlResponse;
+        }
+
+        String cleaned = sqlResponse.trim();
+
+        // Remove markdown code fences (```sql or ``` at start and ``` at end)
+        if (cleaned.startsWith("```")) {
+            // Remove opening fence (```sql or ```)
+            int firstNewline = cleaned.indexOf('\n');
+            if (firstNewline != -1) {
+                cleaned = cleaned.substring(firstNewline + 1);
+            }
+        }
+
+        // Remove closing fence (```)
+        if (cleaned.endsWith("```")) {
+            int lastFence = cleaned.lastIndexOf("```");
+            if (lastFence != -1) {
+                cleaned = cleaned.substring(0, lastFence);
+            }
+        }
+
+        return cleaned.trim();
+    }
+
     @Transactional
     public AiRescheduleResponseDTO rescheduleWithClaude(String prompt, int maxTokens, Long userId) {
         String claudeResponse = sendPrompt(prompt, maxTokens);
 
+        // Clean the response by removing markdown code fences
+        String cleanedSql = cleanSqlResponse(claudeResponse);
+
         // Executing SQL query
-        entityManager.createNativeQuery(claudeResponse).executeUpdate();
+        entityManager.createNativeQuery(cleanedSql).executeUpdate();
 
         // Calculate the end of the relevant period
         LocalDateTime periodEndTime = LocalDateTime.now().plusDays(staticConstraints.getRelevantDays());

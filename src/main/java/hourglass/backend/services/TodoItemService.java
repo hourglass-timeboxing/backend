@@ -79,7 +79,7 @@ public class TodoItemService {
         String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
 
         // Send prompt to AI service and return the response
-        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096, userId);
     }
 
     public AiRescheduleResponseDTO deleteTodoItemAiReschedule(Long id) {
@@ -100,6 +100,6 @@ public class TodoItemService {
         delete(id);
 
         // Send prompt to AI service and return the response
-        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096, userId);
     }
 }
