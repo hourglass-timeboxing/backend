@@ -61,31 +61,22 @@ public class PromptGenerator {
     }
 
     private static final String tasksPrompt = """
-            Create EXACTLY one SQL file in Postgres-SQL that solves the following tasks:
-            1. Schedule the fixed_events for the next 14 days of the user. The repeatSchedule enum indicates at which rate the fixed_event should be scheduled, the start and end_date_time determines on which day and time the fixed_event needs to be placed
-            2. check if an existing timeboxing and fixed_event are violating any constraints (e.g. overlapping or no break in between), if so reschedule the timebox.
-            3. Create new timeboxes for the user's todo_Items from the backlog for all todo_Items with a deadline.
-            4. Update the user's existing timeboxes if the new scheduling requires it.
-            5. reschedule if there is a conflict between an fixed_event and a new scheduled timebox.
+            Create a single SQL file in PostgreSQL SQL that addresses the following tasks:
+            1. Insert the fixed_events in the given frequency (every day, once a week, etc.) of the user into the database. The repeatSchedule enum specifies the frequency of event repetition, while startDateTime and endDateTime define the event’s time and date on a specific day.
+            2. Check for conflicts between existing timeboxes and fixed_events, ensuring no overlapping or interval violations. If conflicts are detected, reschedule the timebox.
+            3. Update existing timeboxes if the new scheduling requires adjustments.
+            4. Generate new timeboxes for the user’s todo_Items from the backlog for all todo_Items with deadlines
+            5. Reschedule timeboxes in case of conflicts between fixed_events and newly scheduled timeboxes.
             """;
 
     private static final String schemePrompt = """
-            Example SQL statements you have to adhere:
-            BEGIN;
-            — Update existing time boxes
-            UPDATE event SET start_date_time = '2025-10-27 08:00:00', end_date_time = '2025-10-27 10:00:00' WHERE id = 26;
-            — create new time boxes
-            INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id)
-            VALUES ('Timebox: Projektdokumentation schreiben', 'Scheduled time for Projektdokumentation schreiben', '2025-10-27 11:15:00', '2025-10-27 14:00:00', 'Office', 4285990132, 'WORK', 1);
-            INSERT INTO timebox (id, todo_id) VALUES (currval(pg_get_serial_sequence('event', 'id')), 1);
-            COMMIT;
             Im folgenden ist unsere datenbankstruktur im csv style (mit Ausnahme der enums) die du verwenden musst:
 
             ENUM TYPES
             ·      Category AS ENUM ('WORK', 'PERSONAL', 'UNIVERISTY', 'SPORTS', 'ORGANIZATION', 'FREETIME', 'OTHER');
             ·      TodoPriority AS ENUM ('LOW', 'MEDIUM', 'HIGH');
             ·      TodoStatus AS ENUM ('BACKLOG', 'TIMEBOXED', 'DONE');
-            ·      RepeatSchedule AS ENUM ('ONCE', 'DAY', 'WEEK', 'MONTH', 'YEAR');
+            ·      RepeatSchedule AS ENUM ('ONCE', 'DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY');
 
             Table: user
             Column,Type,Collation,Nullable,Default
@@ -247,39 +238,58 @@ public class PromptGenerator {
             """;
 
     private static final String constraintsPrompt = """
-            Scheduling Constraints
-            Unary Constraints (Per Task) 
-            1. Minimum task duration: 15 minutes per timebox 
-            2. Maximum task duration: 5 hours (300minutes) per timebox per day for Work/University tasks 
-            3. Daily Work/University limit: Cumulative time for Work/University tasks must not exceed 10 hours (600 minutes) per day 
-            4. Time window: 
-            Schedule between 8:00 AM and 8:00 PM, but can be extended for high-priority tasks with heavy workload)
-            Consider the timeboxes in 15 minute intervals
-            Schedule Work and University todos earlier in the day, other categories later a day.
-            Only start with an event at the following minutes of an hour: 00,15,30,45
-            5. Task filtering: Only schedule tasks where: 
-            status != 'Done' 
-            progress < 1.0 
-            Deadline is within this week or next week (14 days) 
-            6. Priority consideration: 
-            High priority = most important; Medium priority = moderate importance; Low priority = lower importance. Generally consider high over medium over low priority to be done earlier.
-            Don't overfill the schedule of one day with high-priority tasks.
-            Urgency calculation: Earlier deadlines with lower progress should be prioritized, again respecting priority (urgent) 
+    Scheduling Constraints
+        Unary Constraints (Per Task)
+            1. Minimum Task Duration: Each timebox must have a minimum duration of 15 minutes.
+            2. Maximum Task Duration: For Work/University tasks, the maximum duration per timebox per day is 5 hours (300 minutes).
+            3. Daily Work/University Limit: The cumulative time for Work/University tasks must not exceed 10 hours (600 minutes) per day.
+            4. Time Window: The schedule should be between 8:00 AM and 8:00 PM, but it can be extended for high-priority tasks with heavy workloads.
+            5. Time Boxes: Time boxes should be in 15-minute intervals.
+            6. Work and University Tasks: Work and University tasks should be scheduled earlier in the day, while other categories should be scheduled later in the day.
+            7. Starting Events: Only events can be scheduled at the following minutes of an hour: 00, 15, 30, and 45.
+        Task Filtering
+            Only schedule tasks that meet the following criteria:
+            - Status != ‚Done‘
+            - Progress < 1.0
+            - Deadline is within the current or next week (14 days)
+        Priority Consideration
+            High-priority tasks are the most important, medium-priority tasks are moderate in importance, and low-priority tasks are lower in importance. Generally, high-priority tasks should be completed earlier than medium-priority tasks and lower-priority tasks.
+            Avoid Overfilling the Schedule
+            Do not overfill the schedule of one day with high-priority tasks.
+        Urgency calculation: 
+		    Earlier deadlines with lower progress should be prioritized, again respecting priority (urgent) 
             Schedule urgent tasks before less urgent tasks or less prioritized tasks (with respect to the time on each day)
 
-            Binary Constraints (Between Tasks) 
-            1. Very Important: No overlapping: timeboxes must NEVER overlap time-wise, neither with another timebox nor with an fixed_event 
-            2. Break time: for two tasks directly one after another timewise if they are of equal category leave a break of 10 minutes, if not of same category leave 15 minutes
-            Global Constraints 
-            1. Schedule scope: Consider only the next 14 days including today
-            2. Optimal distribution: Balance workload across available days 
-            3. Prefer weekdays (Monday-Friday), if needed to meet deadlines use weekends.
-            4. When creating the optimal schedule, try to insert all events. 
-            5. If it is exceeding the available time, first drop items of lower priority to optimize the rest.
-            6. Utilize the available time
+
+        Binary Constraints (Between Tasks)
+            1. Overlapping Timeboxes: Timeboxes must never overlap time-wise with another timebox or a fixed_event.
+            2. Break Time: For two tasks directly one after another timewise if they belong to the same category, leave a break of 10 minutes. If they belong to different categories, leave a break of 15 minutes.
+        Global Constraints
+            Be aware of duplicates, do not schedule the same event twice on the same day and time.
+            All events need to have and end_date_time before 23:59 (11:59 PM)
+            1. Schedule Scope: Consider only the next 14 days, including today.
+            2. Optimal Distribution: Balance the workload across available days.
+            3. Prefer Weekdays (Monday-Friday): If needed to meet deadlines, utilize weekends.
+            4. Optimal Schedule Creation: Try to insert all events into the optimal schedule.
+            5. Exceeding Available Time: If the schedule exceeds the available time, drop items of lower priority to optimize the rest.
+            6. Utilize Available Time: Ensure that all available time is utilized efficiently.
             """;
 
     private static final String sqlTaskPrompt = """
             Just write the SQL script; no text, just a string containing the sql statement as a response. The string should be a Postgres SQL transaction starting with BEGIN at t and ending with COMMIT!
+
+            Use a SQL scheme as an inspiration for your solution:
+            BEGIN;
+                UPDATE event SET start_date_time = 'XXXX-XX-XXTXX:XX:XX', end_date_time = 'XXXX-XX-XXTXX:XX:XX' WHERE id = XX;
+                UPDATE timebox SET todo_id = X WHERE id = XX;
+
+                UPDATE event SET start_date_time = 'XXXX-XX-XXTXX:XX:XX', end_date_time = 'XXXX-XX-XXTXX:XX:XX' WHERE id = XX;
+
+                INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id)
+                VALUES ('Timebox: SprechenderName', ‚Sprechende’Description, 'XXXX-XX-XXTXX:XX:XX', 'XXXX-XX-XXTXX:XX:XX' 'EinOrt', 'XXXXXX', 'YYYY', Z);
+                INSERT INTO timebox (id, todo_id) VALUES (currval(pg_get_serial_sequence('event', 'id')), Z);
+
+                UPDATE todo_item SET status = 'TIMEBOXED' WHERE id = X;
+            COMMIT;
             """;
 }
