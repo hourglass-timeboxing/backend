@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import hourglass.backend.dtos.AiRescheduleResponseDTO;
 import hourglass.backend.dtos.TimeboxDTO;
 import hourglass.backend.entities.Timebox;
 import hourglass.backend.services.TimeboxService;
@@ -97,5 +98,53 @@ public class TimeboxController {
         log.info("DELETE /api/timeboxes/{} - Delete Timebox", id);
         timeboxService.deleteTimebox(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Create Timebox with AI Reschedule", description = "Creates a new timebox and triggers AI rescheduling")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Timebox created and AI reschedule triggered",
+            content = @Content(schema = @Schema(implementation = AiRescheduleResponseDTO.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input")
+    })
+    @PostMapping("/ai-reschedule")
+    public ResponseEntity<AiRescheduleResponseDTO> createTimeboxAiReschedule(
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Timebox to create",
+            content = @Content(schema = @Schema(implementation = TimeboxDTO.class)))
+        @Valid @RequestBody TimeboxDTO timeboxDTO) {
+        log.info("POST /api/timeboxes/ai-reschedule - Create Timebox with AI Reschedule");
+        Timebox timebox = mapper.toEntity(timeboxDTO);
+        AiRescheduleResponseDTO response = timeboxService.createTimeboxAiReschedule(timebox);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @Operation(summary = "Update Timebox with AI Reschedule", description = "Updates an existing timebox and triggers AI rescheduling")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Timebox updated and AI reschedule triggered",
+            content = @Content(schema = @Schema(implementation = AiRescheduleResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Timebox not found")
+    })
+    @PutMapping("/{id}/ai-reschedule")
+    public ResponseEntity<AiRescheduleResponseDTO> updateTimeboxAiReschedule(
+            @Parameter(description = "Timebox ID", example = "26") @PathVariable Long id,
+            @Valid @RequestBody TimeboxDTO timeboxDTO) {
+        log.info("PUT /api/timeboxes/{}/ai-reschedule - Update Timebox with AI Reschedule", id);
+        Timebox timebox = mapper.toEntity(timeboxDTO);
+        timebox.setId(id);
+        AiRescheduleResponseDTO response = timeboxService.updateTimeboxAiReschedule(timebox);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "Delete Timebox with AI Reschedule", description = "Deletes a timebox and triggers AI rescheduling")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Timebox deleted and AI reschedule triggered",
+            content = @Content(schema = @Schema(implementation = AiRescheduleResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Timebox not found")
+    })
+    @DeleteMapping("/{id}/ai-reschedule")
+    public ResponseEntity<AiRescheduleResponseDTO> deleteTimeboxAiReschedule(
+            @Parameter(description = "Timebox ID", example = "26") @PathVariable Long id) {
+        log.info("DELETE /api/timeboxes/{}/ai-reschedule - Delete Timebox with AI Reschedule", id);
+        AiRescheduleResponseDTO response = timeboxService.deleteTimeboxAiReschedule(id);
+        return ResponseEntity.ok(response);
     }
 }

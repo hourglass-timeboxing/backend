@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import hourglass.backend.dtos.AiRescheduleResponseDTO;
 import hourglass.backend.dtos.FixedEventDTO;
 import hourglass.backend.entities.FixedEvent;
 import hourglass.backend.services.FixedEventService;
@@ -97,5 +98,53 @@ public class FixedEventController {
         log.info("DELETE /api/fixed-events/{} - Delete FixedEvent", id);
         fixedEventService.deleteFixedEvent(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Create FixedEvent with AI Reschedule", description = "Creates a new fixed event and triggers AI rescheduling")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "FixedEvent created and AI reschedule triggered",
+            content = @Content(schema = @Schema(implementation = AiRescheduleResponseDTO.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input")
+    })
+    @PostMapping("/ai-reschedule")
+    public ResponseEntity<AiRescheduleResponseDTO> createFixedEventAiReschedule(
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "FixedEvent to create",
+            content = @Content(schema = @Schema(implementation = FixedEventDTO.class)))
+        @Valid @RequestBody FixedEventDTO fixedEventDTO) {
+        log.info("POST /api/fixed-events/ai-reschedule - Create FixedEvent with AI Reschedule");
+        FixedEvent fixedEvent = mapper.toEntity(fixedEventDTO);
+        AiRescheduleResponseDTO response = fixedEventService.createFixedEventAiReschedule(fixedEvent);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @Operation(summary = "Update FixedEvent with AI Reschedule", description = "Updates an existing fixed event and triggers AI rescheduling")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "FixedEvent updated and AI reschedule triggered",
+            content = @Content(schema = @Schema(implementation = AiRescheduleResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "FixedEvent not found")
+    })
+    @PutMapping("/{id}/ai-reschedule")
+    public ResponseEntity<AiRescheduleResponseDTO> updateFixedEventAiReschedule(
+            @Parameter(description = "FixedEvent ID", example = "1") @PathVariable Long id,
+            @Valid @RequestBody FixedEventDTO fixedEventDTO) {
+        log.info("PUT /api/fixed-events/{}/ai-reschedule - Update FixedEvent with AI Reschedule", id);
+        FixedEvent fixedEvent = mapper.toEntity(fixedEventDTO);
+        fixedEvent.setId(id);
+        AiRescheduleResponseDTO response = fixedEventService.updateFixedEventAiReschedule(fixedEvent);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "Delete FixedEvent with AI Reschedule", description = "Deletes a fixed event and triggers AI rescheduling")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "FixedEvent deleted and AI reschedule triggered",
+            content = @Content(schema = @Schema(implementation = AiRescheduleResponseDTO.class))),
+        @ApiResponse(responseCode = "404", description = "FixedEvent not found")
+    })
+    @DeleteMapping("/{id}/ai-reschedule")
+    public ResponseEntity<AiRescheduleResponseDTO> deleteFixedEventAiReschedule(
+            @Parameter(description = "FixedEvent ID", example = "1") @PathVariable Long id) {
+        log.info("DELETE /api/fixed-events/{}/ai-reschedule - Delete FixedEvent with AI Reschedule", id);
+        AiRescheduleResponseDTO response = fixedEventService.deleteFixedEventAiReschedule(id);
+        return ResponseEntity.ok(response);
     }
 }
