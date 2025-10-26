@@ -47,9 +47,9 @@ public class PromptGenerator {
         prompt.append("\n");
         prompt.append(sqlTaskPrompt);
         
-        prompt.append("\n");
-        prompt.append("Additionally consider the following directive:\n");
-        prompt.append(eventPrompt);
+        // prompt.append("\n");
+        // prompt.append("Additionally consider the following directive:\n");
+        // prompt.append(eventPrompt);
 
         return prompt.toString();
     }

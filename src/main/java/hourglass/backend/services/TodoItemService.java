@@ -69,8 +69,9 @@ public class TodoItemService {
 
         // Generate prompt for AI rescheduling
         Long userId = updatedTodoItem.getUser().getId();
-        String eventPrompt = String.format("TodoItem '%s' has been updated - priority: %s, status: %s, deadline: %s, required time: %d minutes",
+        String eventPrompt = String.format("TodoItem '%s' with id %d has been updated - priority: %s, status: %s, deadline: %s, required time: %d minutes",
                 updatedTodoItem.getName(),
+                updatedTodoItem.getId(),
                 updatedTodoItem.getPriority(),
                 updatedTodoItem.getStatus(),
                 updatedTodoItem.getDeadline(),
@@ -88,8 +89,9 @@ public class TodoItemService {
 
         // Generate prompt for AI rescheduling before deletion
         Long userId = existingTodoItem.getUser().getId();
-        String eventPrompt = String.format("TodoItem '%s' (priority: %s, status: %s, deadline: %s) has been deleted",
+        String eventPrompt = String.format("TodoItem '%s' (with id %d) (priority: %s, status: %s, deadline: %s) has been deleted",
                 existingTodoItem.getName(),
+                existingTodoItem.getId(),
                 existingTodoItem.getPriority(),
                 existingTodoItem.getStatus(),
                 existingTodoItem.getDeadline());

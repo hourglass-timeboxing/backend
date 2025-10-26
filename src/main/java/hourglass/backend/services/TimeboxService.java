@@ -78,8 +78,9 @@ public class TimeboxService {
 
         // Generate prompt for AI rescheduling
         Long userId = savedTimebox.getUser().getId();
-        String eventPrompt = String.format("A new timebox '%s' has been created from %s to %s for TodoItem ID %d",
+        String eventPrompt = String.format("A new timebox '%s' (with id %d) has been created from %s to %s for TodoItem ID %d",
                 savedTimebox.getName(),
+                savedTimebox.getId(),
                 savedTimebox.getStartDateTime(),
                 savedTimebox.getEndDateTime(),
                 savedTimebox.getTodoItem().getId());
@@ -97,8 +98,9 @@ public class TimeboxService {
 
         // Generate prompt for AI rescheduling
         Long userId = updatedTimebox.getUser().getId();
-        String eventPrompt = String.format("Timebox '%s' has been updated - new time: %s to %s for TodoItem ID %d",
+        String eventPrompt = String.format("Timebox '%s' (with id %d) has been updated - new time: %s to %s for TodoItem ID %d",
                 updatedTimebox.getName(),
+                updatedTimebox.getId(),
                 updatedTimebox.getStartDateTime(),
                 updatedTimebox.getEndDateTime(),
                 updatedTimebox.getTodoItem().getId());
@@ -116,8 +118,9 @@ public class TimeboxService {
 
         // Generate prompt for AI rescheduling before deletion
         Long userId = existingTimebox.getUser().getId();
-        String eventPrompt = String.format("Timebox '%s' (originally scheduled from %s to %s for TodoItem ID %d) has been deleted",
+        String eventPrompt = String.format("Timebox '%s' (with id %d) (originally scheduled from %s to %s for TodoItem ID %d) has been deleted",
                 existingTimebox.getName(),
+                existingTimebox.getId(),
                 existingTimebox.getStartDateTime(),
                 existingTimebox.getEndDateTime(),
                 existingTimebox.getTodoItem().getId());

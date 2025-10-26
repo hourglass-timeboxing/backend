@@ -10,8 +10,6 @@ import hourglass.backend.dtos.AiRescheduleResponseDTO;
 import hourglass.backend.entities.FixedEvent;
 import hourglass.backend.repositories.FixedEventRepository;
 
-import java.util.ArrayList;
-
 @Service
 public class FixedEventService {
 
@@ -80,8 +78,9 @@ public class FixedEventService {
 
         // Generate prompt for AI rescheduling
         Long userId = savedEvent.getUser().getId();
-        String eventPrompt = String.format("A new fixed event '%s' has been created from %s to %s with repeat schedule: %s",
+        String eventPrompt = String.format("A new fixed event '%s' (with id %d) has been created from %s to %s with repeat schedule: %s",
                 savedEvent.getName(),
+                savedEvent.getId(),
                 savedEvent.getStartDateTime(),
                 savedEvent.getEndDateTime(),
                 savedEvent.getRepeatSchedule());
@@ -99,8 +98,9 @@ public class FixedEventService {
 
         // Generate prompt for AI rescheduling
         Long userId = updatedEvent.getUser().getId();
-        String eventPrompt = String.format("Fixed event '%s' has been updated - new time: %s to %s with repeat schedule: %s",
+        String eventPrompt = String.format("Fixed event '%s' (with id %d) has been updated - new time: %s to %s with repeat schedule: %s",
                 updatedEvent.getName(),
+                updatedEvent.getId(),
                 updatedEvent.getStartDateTime(),
                 updatedEvent.getEndDateTime(),
                 updatedEvent.getRepeatSchedule());
@@ -118,8 +118,9 @@ public class FixedEventService {
 
         // Generate prompt for AI rescheduling before deletion
         Long userId = existingEvent.getUser().getId();
-        String eventPrompt = String.format("Fixed event '%s' (originally scheduled from %s to %s with repeat schedule: %s) has been deleted",
+        String eventPrompt = String.format("Fixed event '%s' (with id %d) (originally scheduled from %s to %s with repeat schedule: %s) has been deleted",
                 existingEvent.getName(),
+                existingEvent.getId(),
                 existingEvent.getStartDateTime(),
                 existingEvent.getEndDateTime(),
                 existingEvent.getRepeatSchedule());
