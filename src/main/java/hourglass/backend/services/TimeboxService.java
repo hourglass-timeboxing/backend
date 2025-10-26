@@ -86,7 +86,7 @@ public class TimeboxService {
 
         String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
 
-        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096, userId);
     }
 
     public AiRescheduleResponseDTO updateTimeboxAiReschedule(Timebox timebox) {
@@ -105,7 +105,7 @@ public class TimeboxService {
 
         String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
 
-        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096, userId);
     }
 
     public AiRescheduleResponseDTO deleteTimeboxAiReschedule(Long id) {
@@ -127,6 +127,6 @@ public class TimeboxService {
         // Call existing delete method
         deleteTimebox(id);
 
-        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096, userId);
     }
 }

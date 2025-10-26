@@ -88,7 +88,7 @@ public class FixedEventService {
 
         String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
 
-        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096, userId);
     }
 
     public AiRescheduleResponseDTO updateFixedEventAiReschedule(FixedEvent fixedEvent) {
@@ -107,7 +107,7 @@ public class FixedEventService {
 
         String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
 
-        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096, userId);
     }
 
     public AiRescheduleResponseDTO deleteFixedEventAiReschedule(Long id) {
@@ -129,6 +129,6 @@ public class FixedEventService {
         // Call existing delete method
         deleteFixedEvent(id);
 
-        return claudeApiService.rescheduleWithClaude(prompt, 4096);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096, userId);
     }
 }

@@ -1,8 +1,24 @@
 package hourglass.backend.services;
 
+import hourglass.backend.aienv.StaticConstraints;
 import hourglass.backend.dtos.AiRescheduleResponseDTO;
 import hourglass.backend.dtos.ClaudeRequest;
 import hourglass.backend.dtos.ClaudeResponse;
+import hourglass.backend.dtos.FixedEventDTO;
+import hourglass.backend.dtos.TimeboxDTO;
+import hourglass.backend.dtos.TodoItemDTO;
+import hourglass.backend.entities.FixedEvent;
+import hourglass.backend.entities.Timebox;
+import hourglass.backend.entities.TodoItem;
+import hourglass.backend.repositories.FixedEventRepository;
+import hourglass.backend.repositories.TimeboxRepository;
+import hourglass.backend.repositories.TodoItemRepository;
+import hourglass.backend.utils.Mapper;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -10,10 +26,30 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ClaudeApiService {
+
+    @Autowired
+    private StaticConstraints staticConstraints;
+
+    @Autowired
+    private TodoItemRepository todoItemRepository;
+
+    @Autowired
+    private FixedEventRepository fixedEventRepository;
+
+    @Autowired
+    private TimeboxRepository timeboxRepository;
+
+    @Autowired
+    private Mapper mapper;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     private final RestTemplate restTemplate;
     private final String apiUrl;
@@ -60,11 +96,33 @@ public class ClaudeApiService {
         return response != null ? response.getTextContent() : "";
     }
 
-    public AiRescheduleResponseDTO rescheduleWithClaude(String prompt, int maxTokens) {
+    @Transactional
+    public AiRescheduleResponseDTO rescheduleWithClaude(String prompt, int maxTokens, Long userId) {
         String claudeResponse = sendPrompt(prompt, maxTokens);
 
-        // TODO: Execute sql
-        // TODO: Query new data from DB and return
-        return null;
+        // Executing SQL query
+        entityManager.createNativeQuery(claudeResponse).executeUpdate();
+
+        // Calculate the end of the relevant period
+        LocalDateTime periodEndTime = LocalDateTime.now().plusDays(staticConstraints.getRelevantDays());
+        // Retrieve all TodoItems for the user
+        List<TodoItem> todoItems = todoItemRepository.findByUserId(userId);
+        // Retrieve FixedEvents with start date before the period end time
+        List<FixedEvent> fixedEvents = fixedEventRepository.findByUserIdAndStartDateTimeBefore(userId, periodEndTime);
+        // Retrieve Timeboxes with start date before the period end time
+        List<Timebox> timeboxes = timeboxRepository.findByUserIdAndStartDateTimeBefore(userId, periodEndTime);
+
+        // Convert entities to DTOs
+        List<TodoItemDTO> todoItemDTOs = todoItems.stream()
+                .map(mapper::toDTO)
+                .collect(Collectors.toList());
+        List<FixedEventDTO> fixedEventDTOs = fixedEvents.stream()
+                .map(mapper::toDTO)
+                .collect(Collectors.toList());
+        List<TimeboxDTO> timeboxDTOs = timeboxes.stream()
+                .map(mapper::toDTO)
+                .collect(Collectors.toList());
+
+        return new AiRescheduleResponseDTO(userId, todoItemDTOs, timeboxDTOs, fixedEventDTOs);
     }
 }
