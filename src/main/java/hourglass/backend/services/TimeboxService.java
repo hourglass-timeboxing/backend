@@ -10,8 +10,6 @@ import hourglass.backend.dtos.AiRescheduleResponseDTO;
 import hourglass.backend.entities.Timebox;
 import hourglass.backend.repositories.TimeboxRepository;
 
-import java.util.ArrayList;
-
 @Service
 public class TimeboxService {
 
@@ -22,6 +20,9 @@ public class TimeboxService {
 
     @Autowired
     private EventService eventService;
+
+    @Autowired
+    private ClaudeApiService claudeApiService;
 
     @Autowired
     private PromptGenerator promptGenerator;
@@ -85,8 +86,7 @@ public class TimeboxService {
 
         String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
 
-        // Send prompt to AI service and return the response
-        return sendPromptToAiService(prompt);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096);
     }
 
     public AiRescheduleResponseDTO updateTimeboxAiReschedule(Timebox timebox) {
@@ -105,8 +105,7 @@ public class TimeboxService {
 
         String prompt = promptGenerator.constructEventPrompt(userId, eventPrompt);
 
-        // Send prompt to AI service and return the response
-        return sendPromptToAiService(prompt);
+        return claudeApiService.rescheduleWithClaude(prompt, 4096);
     }
 
     public AiRescheduleResponseDTO deleteTimeboxAiReschedule(Long id) {
@@ -128,28 +127,6 @@ public class TimeboxService {
         // Call existing delete method
         deleteTimebox(id);
 
-        // Send prompt to AI service and return the response
-        return sendPromptToAiService(prompt);
-    }
-
-    /**
-     * Placeholder method for sending prompts to AI service
-     * This should be implemented with actual AI service integration
-     *
-     * @param prompt The prompt to send to the AI service
-     * @return AiRescheduleResponseDTO containing the rescheduled items
-     */
-    private AiRescheduleResponseDTO sendPromptToAiService(String prompt) {
-        log.info("Sending prompt to AI service (placeholder):");
-        log.info("Prompt length: {} characters", prompt.length());
-
-        // TODO: Implement actual AI service call here
-        // For now, return an empty response
-        return new AiRescheduleResponseDTO(
-            null, // userId - will be populated by AI service
-            new ArrayList<>(), // todoItems
-            new ArrayList<>(), // timeboxes
-            new ArrayList<>()  // fixedEvents
-        );
+        return claudeApiService.rescheduleWithClaude(prompt, 4096);
     }
 }

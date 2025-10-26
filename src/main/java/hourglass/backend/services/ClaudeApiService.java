@@ -1,5 +1,6 @@
 package hourglass.backend.services;
 
+import hourglass.backend.dtos.AiRescheduleResponseDTO;
 import hourglass.backend.dtos.ClaudeRequest;
 import hourglass.backend.dtos.ClaudeResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,23 +36,13 @@ public class ClaudeApiService {
     }
 
     /**
-     * Send a prompt to Claude and receive a response string
-     *
-     * @param prompt The text prompt to send to Claude
-     * @return The response text from Claude
-     */
-    public String sendPrompt(String prompt) {
-        return sendPrompt(prompt, 1024);
-    }
-
-    /**
      * Send a prompt to Claude with custom max tokens
      *
      * @param prompt The text prompt to send to Claude
      * @param maxTokens Maximum tokens in the response (default: 1024)
      * @return The response text from Claude
      */
-    public String sendPrompt(String prompt, int maxTokens) {
+    private String sendPrompt(String prompt, int maxTokens) {
         ClaudeRequest request = new ClaudeRequest(
                 model,
                 List.of(new ClaudeRequest.Message("user", prompt)),
@@ -67,5 +58,13 @@ public class ClaudeApiService {
         );
 
         return response != null ? response.getTextContent() : "";
+    }
+
+    public AiRescheduleResponseDTO rescheduleWithClaude(String prompt, int maxTokens) {
+        String claudeResponse = sendPrompt(prompt, maxTokens);
+
+        // TODO: Execute sql
+        // TODO: Query new data from DB and return
+        return null;
     }
 }
