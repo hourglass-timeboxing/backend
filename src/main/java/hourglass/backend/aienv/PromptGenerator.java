@@ -62,11 +62,9 @@ public class PromptGenerator {
 
     private static final String tasksPrompt = """
             Create a single SQL file in PostgreSQL SQL that addresses the following tasks:
-            1. Insert the fixed_events in the given frequency (every day, once a week, etc.) of the user into the database. The repeatSchedule enum specifies the frequency of event repetition, while startDateTime and endDateTime define the event’s time and date on a specific day.
+            1. Keep the fixed_events in the given frequency (every day, once a week, etc.) of the user. The repeatSchedule enum specifies the frequency of event repetition, while startDateTime and endDateTime define the event’s time and date on a specific day.
             2. Check for conflicts between existing timeboxes and fixed_events, ensuring no overlapping or interval violations. If conflicts are detected, reschedule the timebox.
-            3. Update existing timeboxes if the new scheduling requires adjustments.
-            4. Generate new timeboxes for the user’s todo_Items from the backlog for all todo_Items with deadlines
-            5. Reschedule timeboxes in case of conflicts between fixed_events and newly scheduled timeboxes.
+            3. Generate new timeboxes for the user’s todo_Items from the backlog for all todo_Items with deadlines without overflapping to existing timeboxes & fixed_events, respecting all constraints.
             """;
 
     private static final String schemePrompt = """
@@ -76,7 +74,7 @@ public class PromptGenerator {
             ·      Category AS ENUM ('WORK', 'PERSONAL', 'UNIVERISTY', 'SPORTS', 'ORGANIZATION', 'FREETIME', 'OTHER');
             ·      TodoPriority AS ENUM ('LOW', 'MEDIUM', 'HIGH');
             ·      TodoStatus AS ENUM ('BACKLOG', 'TIMEBOXED', 'DONE');
-            ·      RepeatSchedule AS ENUM ('ONCE', 'DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY');
+            ·      RepeatSchedule AS ENUM ('ONCE', 'DAY', 'WEEKK', 'MONTH', 'YEAR');
 
             Table: user
             Column,Type,Collation,Nullable,Default
@@ -136,7 +134,7 @@ public class PromptGenerator {
             Table: fixed_event
             Column,Type,Collation,Nullable,Default
             id,bigint,,not null,
-            repeat_schedule,character varying(255),,not null,
+            repeat_schedule,character varying(255),,not null, -- reference to ENUM RepeatSchedule, possible values: 'ONCE', 'DAY', 'WEEK', 'MONTH', 'YEAR'
             Indexes:
             "fixed_event_pkey" PRIMARY KEY, btree (id)
             Check constraints:
@@ -235,7 +233,7 @@ public class PromptGenerator {
 
     private static final String inheritanceExplanationPrompt = """
             fixed_event and timebox are subclasses of event, meaning they inherit all attributes from event. The fixed_event.id = event.id and timebox.id = event.id.
-            """;
+        """;
 
     private static final String constraintsPrompt = """
     Scheduling Constraints
@@ -259,37 +257,36 @@ public class PromptGenerator {
         Urgency calculation: 
 		    Earlier deadlines with lower progress should be prioritized, again respecting priority (urgent) 
             Schedule urgent tasks before less urgent tasks or less prioritized tasks (with respect to the time on each day)
-
-
         Binary Constraints (Between Tasks)
             1. Overlapping Timeboxes: Timeboxes must never overlap time-wise with another timebox or a fixed_event.
             2. Break Time: For two tasks directly one after another timewise if they belong to the same category, leave a break of 10 minutes. If they belong to different categories, leave a break of 15 minutes.
         Global Constraints
-            Be aware of duplicates, do not schedule the same event twice on the same day and time.
-            All events need to have and end_date_time before 23:59 (11:59 PM)
-            1. Schedule Scope: Consider only the next 14 days, including today.
-            2. Optimal Distribution: Balance the workload across available days.
-            3. Prefer Weekdays (Monday-Friday): If needed to meet deadlines, utilize weekends.
-            4. Optimal Schedule Creation: Try to insert all events into the optimal schedule.
-            5. Exceeding Available Time: If the schedule exceeds the available time, drop items of lower priority to optimize the rest.
-            6. Utilize Available Time: Ensure that all available time is utilized efficiently.
-            """;
+            1. Be aware of duplicates, do not schedule the same event twice on the same day and time.
+            2. All events need to have and end_date_time before 23:59 (11:59 PM)
+            3. Schedule Scope: Consider only the next 14 days, including today.
+            4. ONLY RESCHEDULE timeboxes WITH CONFLICTS!
+            5. Optimal Distribution: Balance the workload across available days.
+            6. Prefer Weekdays (Monday-Friday): If needed to meet deadlines, utilize weekends.
+            7. Optimal Schedule Creation: Try to insert all events into the optimal schedule.
+            8. Exceeding Available Time: If the schedule exceeds the available time, drop items of lower priority to optimize the rest.
+            9. Utilize Available Time: Ensure that all available time is utilized efficiently.
+    """;
 
     private static final String sqlTaskPrompt = """
-            Just write the SQL script; no text, just a string containing the sql statement as a response. The string should be a Postgres SQL transaction starting with BEGIN at t and ending with COMMIT!
+        Just write the SQL script; no text, just a string containing the sql statement as a response. The string should be a Postgres SQL transaction starting with BEGIN at t and ending with COMMIT!
 
-            Use a SQL scheme as an inspiration for your solution:
-            BEGIN;
-                UPDATE event SET start_date_time = 'XXXX-XX-XXTXX:XX:XX', end_date_time = 'XXXX-XX-XXTXX:XX:XX' WHERE id = XX;
-                UPDATE timebox SET todo_id = X WHERE id = XX;
+        Use a SQL scheme as an inspiration for your solution:
+        BEGIN;
+            UPDATE event SET start_date_time = 'XXXX-XX-XXTXX:XX:XX', end_date_time = 'XXXX-XX-XXTXX:XX:XX' WHERE id = XX;
+            UPDATE timebox SET todo_id = X WHERE id = XX;
 
-                UPDATE event SET start_date_time = 'XXXX-XX-XXTXX:XX:XX', end_date_time = 'XXXX-XX-XXTXX:XX:XX' WHERE id = XX;
+            UPDATE event SET start_date_time = 'XXXX-XX-XXTXX:XX:XX', end_date_time = 'XXXX-XX-XXTXX:XX:XX' WHERE id = XX;
 
-                INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id)
-                VALUES ('Timebox: SprechenderName', ‚Sprechende’Description, 'XXXX-XX-XXTXX:XX:XX', 'XXXX-XX-XXTXX:XX:XX' 'EinOrt', 'XXXXXX', 'YYYY', Z);
-                INSERT INTO timebox (id, todo_id) VALUES (currval(pg_get_serial_sequence('event', 'id')), Z);
+            INSERT INTO event (name, description, start_date_time, end_date_time, location, color, category, user_id)
+            VALUES ('Timebox: SprechenderName', ‚Sprechende’Description, 'XXXX-XX-XXTXX:XX:XX', 'XXXX-XX-XXTXX:XX:XX' 'EinOrt', 'XXXXXX', 'YYYY', Z);
+            INSERT INTO timebox (id, todo_id) VALUES (currval(pg_get_serial_sequence('event', 'id')), Z);
 
-                UPDATE todo_item SET status = 'TIMEBOXED' WHERE id = X;
-            COMMIT;
-            """;
+            UPDATE todo_item SET status = 'TIMEBOXED' WHERE id = X;
+        COMMIT;
+        """;
 }
